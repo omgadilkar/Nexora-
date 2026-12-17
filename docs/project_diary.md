@@ -314,3 +314,37 @@ This log tracks architectural decisions, technical specifications, and developme
 
 #### Next Session (Sprint 3, Session 11 - Week 3 Kickoff):
 - Institutional Structure APIs: Build database models and CRUD endpoints for Academic Years, Classes, and Sections (`/api/v1/academics/classes`).
+
+---
+
+## 🗓️ Sprint 3: Institutional Structure, Student & Staff Management
+
+### Session 11: Academic Hierarchy Models & Endpoints (Academic Years, Classes, Sections)
+- **Date**: December 3, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Academic Hierarchy ORM Models (`backend/app/models/academics.py`)**:
+   - Modeled `AcademicYear`, `SchoolClass`, and `Section` with foreign key relationships and `ON DELETE RESTRICT` integrity protection.
+   - Enforced composite uniqueness constraints (`uq_class_year_name`, `uq_section_class_name`) preventing duplicate class or section names within the same scope.
+   - Registered new models in `app/db/base.py` and `app/models/__init__.py`.
+2. **Validation Schemas (`backend/app/schemas/academics.py`)**:
+   - Created Pydantic v2 request/response DTOs with model validation ensuring `end_date > start_date` for academic calendars.
+3. **RBAC-Protected API Endpoints (`backend/app/api/v1/endpoints/academics.py`)**:
+   - Built `POST/GET/PATCH /api/v1/academics/academic-years` (ensuring only one active `is_current` year at a time).
+   - Built `POST/GET /api/v1/academics/classes` and `POST/GET /api/v1/academics/sections` with query filters (`academic_year_id`, `class_id`).
+   - Enforced `require_role(["ADMIN"])` on creation/updates while permitting authenticated users to read structure.
+4. **Automated Unit Testing (`backend/tests/test_academics.py`)**:
+   - Tested role enforcement (403 for students on create), full academic hierarchy creation, duplicate prevention, invalid date rejection (422), and filtered queries.
+   - All 27 unit tests passing (100% success rate).
+
+#### Key Architectural Decisions:
+- **Restrictive Deletion**: Used `ondelete="RESTRICT"` on `academic_years -> classes -> sections` so populated academic tiers cannot be accidentally wiped.
+- **Single Active Calendar**: Automatically resets `is_current` on prior academic years when a new active calendar is designated.
+
+#### Deliverables & Milestones:
+- Operational Academic Hierarchy APIs under `/api/v1/academics`.
+- 27 passing automated unit tests across the application.
+
+#### Next Session (Session 12):
+- Subjects & Teacher-Subject Allocations: Implement `Subject` and `TeacherAllocation` models and endpoints linking faculty to class sections and subjects.
