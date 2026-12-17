@@ -1,8 +1,9 @@
 from fastapi import APIRouter
-from app.api.v1.endpoints import health, auth
+from app.api.v1.endpoints import health, auth, academics
 
 api_router = APIRouter()
 
 # Register modular sub-routers
 api_router.include_router(health.router, prefix="/health", tags=["System Health"])
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+api_router.include_router(academics.router, prefix="/academics", tags=["Academics & Structure"])
