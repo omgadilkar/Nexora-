@@ -1,5 +1,5 @@
 import sys
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,7 @@ from app.models.academics import (
     TeacherAllocation,
 )
 from app.models.profiles import StaffProfile, StudentProfile
+from app.models.operations import TimetableSlot
 from app.core.security import get_password_hash
 
 # Standard roles to initialize
@@ -222,6 +223,30 @@ def seed_initial_data(db: Session) -> None:
             address="42 Oakwood Avenue",
         )
         db.add(student_profile)
+        db.commit()
+
+    # 5. Seed Baseline Monday Timetable Slot
+    slot = (
+        db.query(TimetableSlot)
+        .filter(
+            TimetableSlot.section_id == section.id,
+            TimetableSlot.day_of_week == "MONDAY",
+            TimetableSlot.start_time == time(9, 0),
+        )
+        .first()
+    )
+    if not slot:
+        db.add(
+            TimetableSlot(
+                section_id=section.id,
+                subject_id=physics.id,
+                staff_id=staff_profile.id,
+                day_of_week="MONDAY",
+                start_time=time(9, 0),
+                end_time=time(10, 0),
+                room_number="Room 201",
+            )
+        )
         db.commit()
 
 
