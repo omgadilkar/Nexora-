@@ -10,6 +10,11 @@ from app.models.academics import (
     TeacherAllocation,
 )
 from app.models.profiles import StaffProfile, StudentProfile
+from app.models.operations import (
+    TimetableSlot,
+    AttendanceSession,
+    AttendanceRecord,
+)
 
 __all__ = [
     "Base",
@@ -22,4 +27,7 @@ __all__ = [
     "TeacherAllocation",
     "StaffProfile",
     "StudentProfile",
+    "TimetableSlot",
+    "AttendanceSession",
+    "AttendanceRecord",
 ]
