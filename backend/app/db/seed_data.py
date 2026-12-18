@@ -1,4 +1,5 @@
 import sys
+from datetime import date
 from pathlib import Path
 from sqlalchemy.orm import Session
 
@@ -6,11 +7,18 @@ from sqlalchemy.orm import Session
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, engine
 from app.db.base_class import Base
-from app.db.session import engine
 from app.models.role import Role
 from app.models.user import User
+from app.models.academics import (
+    AcademicYear,
+    SchoolClass,
+    Section,
+    Subject,
+    TeacherAllocation,
+)
+from app.models.profiles import StaffProfile, StudentProfile
 from app.core.security import get_password_hash
 
 # Standard roles to initialize
@@ -72,7 +80,7 @@ INITIAL_USERS = [
 
 def seed_initial_data(db: Session) -> None:
     """
-    Populates standard system roles and initial default starter accounts.
+    Populates standard system roles, starter accounts, and baseline academic structure.
     Safe to run repeatedly; skips entities that already exist.
     """
     # 1. Seed Roles
@@ -87,9 +95,10 @@ def seed_initial_data(db: Session) -> None:
         role_map[role.name] = role.id
 
     # 2. Seed Users
+    user_map = {}
     for user_data in INITIAL_USERS:
-        existing_user = db.query(User).filter(User.email == user_data["email"]).first()
-        if not existing_user:
+        user = db.query(User).filter(User.email == user_data["email"]).first()
+        if not user:
             role_id = role_map[user_data["role_name"]]
             user = User(
                 email=user_data["email"],
@@ -102,15 +111,127 @@ def seed_initial_data(db: Session) -> None:
             )
             db.add(user)
             db.commit()
+            db.refresh(user)
+        user_map[user.email] = user
+
+    # 3. Seed Baseline Academic Year, Class, Section, Subjects
+    year = db.query(AcademicYear).filter(AcademicYear.name == "2026-2027").first()
+    if not year:
+        year = AcademicYear(
+            name="2026-2027",
+            start_date=date(2026, 4, 1),
+            end_date=date(2027, 3, 31),
+            is_current=True,
+        )
+        db.add(year)
+        db.commit()
+        db.refresh(year)
+
+    school_class = (
+        db.query(SchoolClass)
+        .filter(SchoolClass.academic_year_id == year.id, SchoolClass.name == "Grade 10")
+        .first()
+    )
+    if not school_class:
+        school_class = SchoolClass(
+            academic_year_id=year.id,
+            name="Grade 10",
+            numerical_level=10,
+        )
+        db.add(school_class)
+        db.commit()
+        db.refresh(school_class)
+
+    section = (
+        db.query(Section)
+        .filter(Section.class_id == school_class.id, Section.name == "A")
+        .first()
+    )
+    if not section:
+        section = Section(
+            class_id=school_class.id,
+            name="A",
+            room_number="Room 201",
+        )
+        db.add(section)
+        db.commit()
+        db.refresh(section)
+
+    physics = (
+        db.query(Subject)
+        .filter(Subject.class_id == school_class.id, Subject.code == "PHY-101")
+        .first()
+    )
+    if not physics:
+        physics = Subject(class_id=school_class.id, name="Physics", code="PHY-101")
+        db.add(physics)
+        db.commit()
+        db.refresh(physics)
+
+    # 4. Seed Default Teacher & Student Profiles
+    teacher_user = user_map["teacher@nexora.internal"]
+    staff_profile = (
+        db.query(StaffProfile).filter(StaffProfile.user_id == teacher_user.id).first()
+    )
+    if not staff_profile:
+        staff_profile = StaffProfile(
+            user_id=teacher_user.id,
+            employee_code="EMP-1001",
+            department="Science",
+            qualification="M.Sc. Physics",
+            date_of_joining=date(2024, 6, 15),
+        )
+        db.add(staff_profile)
+        db.commit()
+        db.refresh(staff_profile)
+
+    allocation = (
+        db.query(TeacherAllocation)
+        .filter(
+            TeacherAllocation.staff_id == staff_profile.id,
+            TeacherAllocation.subject_id == physics.id,
+            TeacherAllocation.section_id == section.id,
+        )
+        .first()
+    )
+    if not allocation:
+        db.add(
+            TeacherAllocation(
+                staff_id=staff_profile.id,
+                subject_id=physics.id,
+                section_id=section.id,
+            )
+        )
+        db.commit()
+
+    student_user = user_map["student@nexora.internal"]
+    student_profile = (
+        db.query(StudentProfile)
+        .filter(StudentProfile.user_id == student_user.id)
+        .first()
+    )
+    if not student_profile:
+        student_profile = StudentProfile(
+            user_id=student_user.id,
+            section_id=section.id,
+            enrollment_number="NEX-2026-001",
+            date_of_birth=date(2011, 5, 14),
+            gender="MALE",
+            guardian_name="Robert Hayes",
+            guardian_phone="+1-555-0104",
+            address="42 Oakwood Avenue",
+        )
+        db.add(student_profile)
+        db.commit()
 
 
 if __name__ == "__main__":
-    print("🚀 Initializing NEXORA Database Tables & Seed Fixtures...")
+    print("Initializing NEXORA Database Tables & Seed Fixtures...")
     Base.metadata.create_all(bind=engine)
     session = SessionLocal()
     try:
         seed_initial_data(session)
-        print("✅ Database seeding completed successfully!")
+        print("Database seeding completed successfully!")
         print("   - Default Admin: admin@nexora.internal (Pass: AdminPassword123!)")
         print("   - Default Teacher: teacher@nexora.internal (Pass: TeacherPassword123!)")
         print("   - Default Student: student@nexora.internal (Pass: StudentPassword123!)")
