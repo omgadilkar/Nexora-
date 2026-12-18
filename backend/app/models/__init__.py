@@ -14,6 +14,8 @@ from app.models.operations import (
     AttendanceSession,
     AttendanceRecord,
 )
+from app.models.exams import Examination, ExamSchedule, ExamResult
+from app.models.fees import FeeStructure, StudentFee, FeePayment
 
 __all__ = [
     "Role",
@@ -28,4 +30,10 @@ __all__ = [
     "TimetableSlot",
     "AttendanceSession",
     "AttendanceRecord",
+    "Examination",
+    "ExamSchedule",
+    "ExamResult",
+    "FeeStructure",
+    "StudentFee",
+    "FeePayment",
 ]

@@ -1,5 +1,6 @@
 import sys
 from datetime import date, time
+from decimal import Decimal
 from pathlib import Path
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,8 @@ from app.models.academics import (
 )
 from app.models.profiles import StaffProfile, StudentProfile
 from app.models.operations import TimetableSlot
+from app.models.exams import Examination, ExamSchedule
+from app.models.fees import FeeStructure, StudentFee
 from app.core.security import get_password_hash
 
 # Standard roles to initialize
@@ -245,6 +248,87 @@ def seed_initial_data(db: Session) -> None:
                 start_time=time(9, 0),
                 end_time=time(10, 0),
                 room_number="Room 201",
+            )
+        )
+        db.commit()
+
+    # 6. Seed Baseline Examination & Fee Structure
+    mid_term = (
+        db.query(Examination)
+        .filter(Examination.academic_year_id == year.id, Examination.name == "Mid-Term 2026")
+        .first()
+    )
+    if not mid_term:
+        mid_term = Examination(
+            academic_year_id=year.id,
+            name="Mid-Term 2026",
+            term="TERM_1",
+        )
+        db.add(mid_term)
+        db.commit()
+        db.refresh(mid_term)
+
+    exam_sched = (
+        db.query(ExamSchedule)
+        .filter(
+            ExamSchedule.exam_id == mid_term.id,
+            ExamSchedule.subject_id == physics.id,
+            ExamSchedule.class_id == school_class.id,
+        )
+        .first()
+    )
+    if not exam_sched:
+        db.add(
+            ExamSchedule(
+                exam_id=mid_term.id,
+                subject_id=physics.id,
+                class_id=school_class.id,
+                exam_date=date(2026, 10, 15),
+                start_time=time(10, 0),
+                duration_minutes=120,
+                maximum_marks=Decimal("100.00"),
+                passing_marks=Decimal("35.00"),
+            )
+        )
+        db.commit()
+
+    tuition = (
+        db.query(FeeStructure)
+        .filter(
+            FeeStructure.academic_year_id == year.id,
+            FeeStructure.class_id == school_class.id,
+            FeeStructure.name == "Tuition Fee Term 1",
+        )
+        .first()
+    )
+    if not tuition:
+        tuition = FeeStructure(
+            academic_year_id=year.id,
+            class_id=school_class.id,
+            name="Tuition Fee Term 1",
+            amount=Decimal("1200.00"),
+            due_date=date(2026, 9, 30),
+        )
+        db.add(tuition)
+        db.commit()
+        db.refresh(tuition)
+
+    student_fee = (
+        db.query(StudentFee)
+        .filter(
+            StudentFee.student_id == student_profile.id,
+            StudentFee.fee_structure_id == tuition.id,
+        )
+        .first()
+    )
+    if not student_fee:
+        db.add(
+            StudentFee(
+                student_id=student_profile.id,
+                fee_structure_id=tuition.id,
+                discount_amount=Decimal("0.00"),
+                net_amount=Decimal("1200.00"),
+                status="PENDING",
             )
         )
         db.commit()
