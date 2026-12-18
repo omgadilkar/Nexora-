@@ -481,3 +481,43 @@ This log tracks architectural decisions, technical specifications, and developme
 
 #### Next Sprint (Sprint 6, Sessions 26–30 - Week 6):
 - Web ERP Dashboard (React + TypeScript + Vite + Tailwind CSS): Scaffold web frontend, JWT Auth context, Executive Admin Dashboard, and Student Directory UI.
+
+---
+
+## 🗓️ Sprint 6: Web ERP Administrative Dashboard (React + TypeScript)
+
+### Sessions 26–28: Vite + React 19 Scaffolding, Auth Context & Dashboard Shell
+- **Date**: December 18, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Frontend Project Setup (`web/`)**:
+   - Initialized Vite + React 19 + TypeScript + Tailwind CSS v4 application (`web/package.json`, `vite.config.ts`).
+   - Configured Axios HTTP client (`web/src/services/api.ts`) with automatic Bearer JWT token attachment and 401 session cleanup.
+2. **Authentication & Protected Routing (`web/src/context/AuthContext.tsx`, `LoginPage.tsx`, `ProtectedRoute.tsx`)**:
+   - Built JWT login workflow connecting directly to `POST /api/v1/auth/login` and `GET /api/v1/auth/me`.
+   - Added responsive `DashboardLayout` shell with sidebar navigation, live API status indicator, and user role badge.
+
+---
+
+### Sessions 29–30: Executive Dashboard, Student Directory & Enrollment UI
+- **Date**: December 18, 2026
+- **Status**: Completed (Sprint 6 Milestone Achieved)
+
+#### Objectives & Work Completed:
+1. **Executive Admin Dashboard (`web/src/pages/DashboardPage.tsx`)**:
+   - Displays live KPI cards (Total Students, Attendance Rate %, Fees Collected/Pending, Faculty Count) via `GET /api/v1/reports/dashboard-metrics`.
+   - Surfaces real-time `<75%` Attendance Alert table via `GET /api/v1/attendance/at-risk`.
+2. **Student & Staff Directories (`web/src/pages/StudentsPage.tsx`, `StaffPage.tsx`, `AcademicsPage.tsx`)**:
+   - Implemented live debounced search, section dropdown filtering, pagination, and interactive **"Enroll New Student"** modal calling `POST /api/v1/students/`.
+   - Added Faculty Directory and Academic Structure views.
+3. **Production Build Verification**:
+   - Verified zero TypeScript or Vite bundling errors via `npm run build`.
+
+#### Sprint 6 Summary (Week 6 Achieved):
+- ✅ Full React + TypeScript + Tailwind CSS Web ERP Application.
+- ✅ Live JWT Login & Role-Aware Dashboard Shell.
+- ✅ Real-Time Executive KPI Dashboard & Student Directory with Enrollment Modal.
+
+#### Next Sprint (Sprint 7, Sessions 31–35 - Week 7):
+- Interactive Web Attendance Register, Web Fee Ledger & Receipt Printing UI, and Flutter Mobile App Scaffolding (`mobile/`).
