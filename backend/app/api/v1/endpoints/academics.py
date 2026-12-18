@@ -3,7 +3,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_role
 from app.db.session import get_db
-from app.models.academics import AcademicYear, SchoolClass, Section
+from app.models.academics import (
+    AcademicYear,
+    SchoolClass,
+    Section,
+    Subject,
+    TeacherAllocation,
+)
+from app.models.profiles import StaffProfile
 from app.models.user import User
 from app.schemas.academics import (
     AcademicYearCreate,
@@ -13,6 +20,10 @@ from app.schemas.academics import (
     SchoolClassRead,
     SectionCreate,
     SectionRead,
+    SubjectCreate,
+    SubjectRead,
+    TeacherAllocationCreate,
+    TeacherAllocationRead,
 )
 
 router = APIRouter()
@@ -213,3 +224,136 @@ def list_sections(
     if class_id is not None:
         query = query.filter(Section.class_id == class_id)
     return query.order_by(Section.name.asc()).all()
+
+
+# --- Subjects ---
+@router.post(
+    "/subjects",
+    response_model=SubjectRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create Subject",
+)
+def create_subject(
+    payload: SubjectCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(["ADMIN"])),
+) -> Subject:
+    """Create a subject assigned to a class level (Admin only)."""
+    school_class = db.query(SchoolClass).filter(SchoolClass.id == payload.class_id).first()
+    if not school_class:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Class not found",
+        )
+
+    normalized_code = payload.code.strip().upper()
+    duplicate = (
+        db.query(Subject)
+        .filter(Subject.class_id == payload.class_id, Subject.code == normalized_code)
+        .first()
+    )
+    if duplicate:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Subject code '{normalized_code}' already exists for this class",
+        )
+
+    subject = Subject(
+        class_id=payload.class_id,
+        name=payload.name.strip(),
+        code=normalized_code,
+    )
+    db.add(subject)
+    db.commit()
+    db.refresh(subject)
+    return subject
+
+
+@router.get(
+    "/subjects",
+    response_model=List[SubjectRead],
+    summary="List Subjects",
+)
+def list_subjects(
+    class_id: Optional[int] = Query(None, description="Filter by class ID"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> List[Subject]:
+    """List subjects, optionally filtered by class ID."""
+    query = db.query(Subject)
+    if class_id is not None:
+        query = query.filter(Subject.class_id == class_id)
+    return query.order_by(Subject.code.asc()).all()
+
+
+# --- Teacher Subject Allocations ---
+@router.post(
+    "/allocations",
+    response_model=TeacherAllocationRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Allocate Teacher to Subject and Section",
+)
+def create_teacher_allocation(
+    payload: TeacherAllocationCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(["ADMIN"])),
+) -> TeacherAllocation:
+    """Assign a faculty member to teach a subject in a section (Admin only)."""
+    staff = db.query(StaffProfile).filter(StaffProfile.id == payload.staff_id).first()
+    if not staff:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Staff profile not found")
+
+    subject = db.query(Subject).filter(Subject.id == payload.subject_id).first()
+    if not subject:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found")
+
+    section = db.query(Section).filter(Section.id == payload.section_id).first()
+    if not section:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Section not found")
+
+    if subject.class_id != section.class_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Subject does not belong to the section's class",
+        )
+
+    duplicate = (
+        db.query(TeacherAllocation)
+        .filter(
+            TeacherAllocation.staff_id == payload.staff_id,
+            TeacherAllocation.subject_id == payload.subject_id,
+            TeacherAllocation.section_id == payload.section_id,
+        )
+        .first()
+    )
+    if duplicate:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This teacher is already allocated to this subject and section",
+        )
+
+    allocation = TeacherAllocation(**payload.model_dump())
+    db.add(allocation)
+    db.commit()
+    db.refresh(allocation)
+    return allocation
+
+
+@router.get(
+    "/allocations",
+    response_model=List[TeacherAllocationRead],
+    summary="List Teacher Subject Allocations",
+)
+def list_teacher_allocations(
+    staff_id: Optional[int] = Query(None, description="Filter by staff profile ID"),
+    section_id: Optional[int] = Query(None, description="Filter by section ID"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> List[TeacherAllocation]:
+    """List teacher-subject-section allocations."""
+    query = db.query(TeacherAllocation)
+    if staff_id is not None:
+        query = query.filter(TeacherAllocation.staff_id == staff_id)
+    if section_id is not None:
+        query = query.filter(TeacherAllocation.section_id == section_id)
+    return query.all()

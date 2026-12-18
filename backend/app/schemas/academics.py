@@ -82,3 +82,41 @@ class SectionRead(SectionBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- Subject Schemas ---
+class SubjectBase(BaseModel):
+    class_id: int
+    name: str = Field(..., min_length=1, max_length=128, examples=["Physics"])
+    code: str = Field(..., min_length=2, max_length=32, examples=["PHY-101"])
+
+
+class SubjectCreate(SubjectBase):
+    pass
+
+
+class SubjectRead(SubjectBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- Teacher Subject Allocation Schemas ---
+class TeacherAllocationBase(BaseModel):
+    staff_id: int
+    subject_id: int
+    section_id: int
+
+
+class TeacherAllocationCreate(TeacherAllocationBase):
+    pass
+
+
+class TeacherAllocationRead(TeacherAllocationBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

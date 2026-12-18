@@ -5,6 +5,7 @@ from app.db.base_class import Base
 
 if TYPE_CHECKING:
     from app.models.role import Role
+    from app.models.profiles import StaffProfile, StudentProfile
 
 
 class User(Base):
@@ -23,3 +24,9 @@ class User(Base):
 
     # Relationships
     role: Mapped["Role"] = relationship("Role", back_populates="users")
+    staff_profile: Mapped[Optional["StaffProfile"]] = relationship(
+        "StaffProfile", back_populates="user", uselist=False
+    )
+    student_profile: Mapped[Optional["StudentProfile"]] = relationship(
+        "StudentProfile", back_populates="user", uselist=False
+    )
