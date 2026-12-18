@@ -439,3 +439,45 @@ This log tracks architectural decisions, technical specifications, and developme
 
 #### Next Sprint (Sprint 5, Sessions 21–25 - Week 5):
 - Examinations, Report Card Generator & Student Fee Ledger (`examinations`, `exam_schedules`, `exam_results`, `fee_structures`, `student_fees`, `fee_payments`).
+
+---
+
+## 🗓️ Sprint 5: Examinations, Report Cards & Financial Fee Ledger
+
+### Sessions 21–23: Examination Scheduling, Batch Grading & Report Cards
+- **Date**: December 18, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Examination Models & Validation (`backend/app/models/exams.py`, `backend/app/schemas/exams.py`)**:
+   - Modeled `Examination`, `ExamSchedule` (with `maximum_marks` and `passing_marks` boundaries), and `ExamResult`.
+2. **Grading & Report Card APIs (`backend/app/api/v1/endpoints/exams.py`)**:
+   - Implemented `POST/GET /api/v1/exams/` and `POST/GET /api/v1/exams/schedules`.
+   - Implemented `POST /api/v1/exams/marks/batch` enabling teachers to enter/upsert scores while preventing marks exceeding `maximum_marks` and auto-computing letter grades (`A+` through `F`).
+   - Built `GET /api/v1/exams/report-card/{student_id}` dynamically calculating total marks, percentage, 4.0-scale GPA, and PASS/FAIL evaluation.
+
+---
+
+### Sessions 24–25: Fee Invoicing, Payment Receipts & Month 1 Backend Milestone
+- **Date**: December 18, 2026
+- **Status**: Completed (Sprint 5 & Backend Core Milestone Achieved)
+
+#### Objectives & Work Completed:
+1. **Financial Ledger Models (`backend/app/models/fees.py`, `backend/app/schemas/fees.py`)**:
+   - Implemented `FeeStructure`, `StudentFee` (tracking discounts, net payable, and `PENDING`/`PARTIAL`/`PAID` states), and `FeePayment`.
+2. **Fee Operations & Receipt Engine (`backend/app/api/v1/endpoints/fees.py`)**:
+   - Built `POST/GET /api/v1/fees/structures` and bulk/single `POST /api/v1/fees/assign`.
+   - Built `POST /api/v1/fees/payments` validating against remaining balances, updating invoice status (`PARTIAL`/`PAID`), and issuing sequential receipts (`REC-YYYY-XXXX`).
+   - Built `GET /api/v1/fees/student-dues/{student_id}` and `GET /api/v1/fees/summary`.
+3. **Executive KPI Aggregator (`backend/app/api/v1/endpoints/reports.py`)**:
+   - Built `GET /api/v1/reports/dashboard-metrics` consolidating total students, staff, classes, attendance rate, at-risk count, and fee collections for the upcoming Web Dashboard.
+4. **Automated Testing (`backend/tests/test_week5_exams_fees.py`)**:
+   - Verified examination boundaries, report card GPA computation, partial/full fee payments, overpayment rejection, and executive KPI aggregation.
+
+#### Sprint 5 Summary (Week 5 & Backend Core Achieved):
+- ✅ Complete Examination Engine & Automated Report Card Generator.
+- ✅ Complete Student Fee Ledger, Scholarship Discounts & Receipt Generator.
+- ✅ Real-Time Dashboard KPI Endpoint powering Frontend Clients.
+
+#### Next Sprint (Sprint 6, Sessions 26–30 - Week 6):
+- Web ERP Dashboard (React + TypeScript + Vite + Tailwind CSS): Scaffold web frontend, JWT Auth context, Executive Admin Dashboard, and Student Directory UI.
