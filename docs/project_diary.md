@@ -398,3 +398,44 @@ This log tracks architectural decisions, technical specifications, and developme
 
 #### Next Sprint (Sprint 4, Sessions 16–20 - Week 4):
 - Class Timetable & Daily Attendance Engine (`timetable_slots`, `attendance_sessions`, `attendance_records`, percentage calculation, and <75% At-Risk alerts).
+
+---
+
+## 🗓️ Sprint 4: Class Timetable & Daily Attendance Engine
+
+### Sessions 16–17: Weekly Class Timetable & Conflict Detection
+- **Date**: December 18, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Timetable ORM & Validation (`backend/app/models/operations.py`, `backend/app/schemas/operations.py`)**:
+   - Modeled `TimetableSlot` connecting `Section`, `Subject`, `StaffProfile`, `day_of_week`, `start_time`, `end_time`, and `room_number`.
+   - Enforced `end_time > start_time` validation in Pydantic schemas.
+2. **Conflict-Free Scheduling API (`backend/app/api/v1/endpoints/timetable.py`)**:
+   - Implemented `POST /api/v1/timetable/` with automatic double-booking checks for both class sections and teachers.
+   - Built `GET /api/v1/timetable/section/{section_id}` and `GET /api/v1/timetable/teacher/{staff_id}` ordered chronologically by weekday and period time.
+
+---
+
+### Sessions 18–20: Daily Attendance Engine, Analytics & Sprint 4 Completion
+- **Date**: December 18, 2026
+- **Status**: Completed (Sprint 4 Milestone Achieved)
+
+#### Objectives & Work Completed:
+1. **Two-Tier Attendance Models (`backend/app/models/operations.py`)**:
+   - Implemented `AttendanceSession` (unique per section, date, and period) and `AttendanceRecord` (`PRESENT`, `ABSENT`, `LATE`, `EXCUSED`) with `ON DELETE CASCADE`.
+2. **Batch Attendance & Analytics APIs (`backend/app/api/v1/endpoints/attendance.py`)**:
+   - Built `POST /api/v1/attendance/mark` for atomic class-wide roll call submission with duplicate-session and section-membership validation.
+   - Built `GET /api/v1/attendance/sessions` with section and date-range filters.
+   - Built `GET /api/v1/attendance/student-summary/{student_id}` computing cumulative attendance percentages and automatic at-risk status.
+   - Built `GET /api/v1/attendance/at-risk` surfacing students falling below the 75% attendance threshold.
+3. **Automated Testing (`backend/tests/test_week4_operations.py`)**:
+   - Verified timetable conflict rejection, batch attendance logging, duplicate roll-call rejection, percentage calculation, and at-risk flagging.
+
+#### Sprint 4 Summary (Week 4 Achieved):
+- ✅ Conflict-aware Weekly Class & Teacher Timetable APIs.
+- ✅ Batch Attendance Engine with duplicate-session protection.
+- ✅ Real-time Attendance Percentage & `<75%` At-Risk Student Analytics.
+
+#### Next Sprint (Sprint 5, Sessions 21–25 - Week 5):
+- Examinations, Report Card Generator & Student Fee Ledger (`examinations`, `exam_schedules`, `exam_results`, `fee_structures`, `student_fees`, `fee_payments`).
