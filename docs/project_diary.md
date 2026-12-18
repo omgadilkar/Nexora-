@@ -348,3 +348,53 @@ This log tracks architectural decisions, technical specifications, and developme
 
 #### Next Session (Session 12):
 - Subjects & Teacher-Subject Allocations: Implement `Subject` and `TeacherAllocation` models and endpoints linking faculty to class sections and subjects.
+
+---
+
+### Session 12: Subjects & Teacher-Subject Allocations
+- **Date**: December 17, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Curriculum & Allocation Models (`backend/app/models/academics.py`)**:
+   - Implemented `Subject` model scoped to `SchoolClass` with unique `(class_id, code)` constraint.
+   - Implemented `TeacherAllocation` model linking `StaffProfile`, `Subject`, and `Section` with composite uniqueness validation.
+2. **Academic APIs (`backend/app/api/v1/endpoints/academics.py`)**:
+   - Built `POST/GET /api/v1/academics/subjects` and `POST/GET /api/v1/academics/allocations`.
+   - Enforced domain validation verifying that allocated subjects belong to the target section's class.
+
+---
+
+### Sessions 13–14: Student Lifecycle, Search, Filtering & Pagination
+- **Date**: December 17, 2026
+- **Status**: Completed
+
+#### Objectives & Work Completed:
+1. **Student Profile Registry (`backend/app/models/profiles.py`, `backend/app/schemas/profiles.py`)**:
+   - Implemented `StudentProfile` linking authentication identity (`users`) to academic enrollment (`sections`) with guardian contacts and unique enrollment numbers.
+2. **Student Management Endpoints (`backend/app/api/v1/endpoints/students.py`)**:
+   - Atomic enrollment (`POST /api/v1/students/`) creating both user credentials and student profile in a single database transaction.
+   - Paginated search (`GET /api/v1/students/?search=&class_id=&section_id=&skip=&limit=`) filtering across names, emails, and roll numbers.
+   - Self-service profile access (`GET /api/v1/students/{id}`) and soft-deactivation (`DELETE /api/v1/students/{id}`).
+
+---
+
+### Session 15: Staff / Faculty Directory & Sprint 3 Completion
+- **Date**: December 17, 2026
+- **Status**: Completed (Sprint 3 Milestone Achieved)
+
+#### Objectives & Work Completed:
+1. **Staff Profile Registry & APIs (`backend/app/api/v1/endpoints/staff.py`)**:
+   - Built `StaffProfile` model and `/api/v1/staff` endpoints with department filtering, search, pagination, and Admin-restricted onboarding.
+2. **Expanded Database Seeder (`backend/app/db/seed_data.py`)**:
+   - Extended seeder to provision default Academic Year (`2026-2027`), `Grade 10 - A`, `Physics (PHY-101)`, default teacher & student profiles, and initial faculty allocation.
+3. **Automated Testing (`backend/tests/test_profiles_and_subjects.py`)**:
+   - Verified subjects, teacher allocations, student enrollment, search, pagination, RBAC boundaries, and staff directory filters.
+
+#### Sprint 3 Summary (Week 3 Achieved):
+- ✅ Full Institutional Hierarchy (`AcademicYear` -> `SchoolClass` -> `Section` -> `Subject`).
+- ✅ Faculty Directory (`StaffProfile`) & Teacher-Subject-Section Allocations.
+- ✅ Student Enrollment, Search, Filtering, Pagination & Self-Profile RBAC.
+
+#### Next Sprint (Sprint 4, Sessions 16–20 - Week 4):
+- Class Timetable & Daily Attendance Engine (`timetable_slots`, `attendance_sessions`, `attendance_records`, percentage calculation, and <75% At-Risk alerts).
