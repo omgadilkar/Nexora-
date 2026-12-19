@@ -7,7 +7,8 @@ import { DashboardPage } from './pages/DashboardPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { StaffPage } from './pages/StaffPage';
 import { AcademicsPage } from './pages/AcademicsPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
+import { AttendancePage } from './pages/AttendancePage';
+import { FeesPage } from './pages/FeesPage';
 
 export function App() {
   return (
@@ -28,24 +29,8 @@ export function App() {
             <Route path="students" element={<StudentsPage />} />
             <Route path="staff" element={<StaffPage />} />
             <Route path="academics" element={<AcademicsPage />} />
-            <Route
-              path="attendance"
-              element={
-                <ComingSoonPage
-                  title="Interactive Attendance Register"
-                  description="The batch class attendance toggle matrix connects to /api/v1/attendance/mark and is scheduled for Week 7 (Day 31)."
-                />
-              }
-            />
-            <Route
-              path="fees"
-              element={
-                <ComingSoonPage
-                  title="Fee Management & Receipt Ledger"
-                  description="Interactive fee invoicing, payment collection, and printable receipts connect to /api/v1/fees and are scheduled for Week 7 (Day 32)."
-                />
-              }
-            />
+            <Route path="attendance" element={<AttendancePage />} />
+            <Route path="fees" element={<FeesPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
